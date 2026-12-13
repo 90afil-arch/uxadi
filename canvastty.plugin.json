@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "description": "Live PC and llmsrv stats (CPU, RAM, temps, 4x V100), served by stats-server.ps1 on 127.0.0.1:8791.",
   "description.ru": "Живые показатели ПК и LLM-сервера: CPU, RAM, температуры, 4x V100. Работает через stats-server.ps1 (127.0.0.1:8791).",
+  "permissions": [],
   "contributions": [
     {
       "id": "card",
