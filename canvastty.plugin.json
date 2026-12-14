@@ -1,25 +1,27 @@
 {
   "apiVersion": 2,
   "id": "sysstats-web",
-  "name": "SysStats",
-  "version": "1.0.0",
+  "name": "​",
+  "version": "1.2.0",
   "description": "Live PC and llmsrv stats (CPU, RAM, temps, 4x V100), served by stats-server.ps1 on 127.0.0.1:8791.",
-  "description.ru": "Живые показатели ПК и LLM-сервера: CPU, RAM, температуры, 4x V100. Работает через stats-server.ps1 (127.0.0.1:8791).",
-  "permissions": [],
+  "description.ru": "Стата: живой ПК и LLM-сервер — CPU, RAM, температуры, 4x V100. Работает через stats-server.ps1 (127.0.0.1:8791).",
+  "permissions": [
+    "network"
+  ],
   "contributions": [
     {
       "id": "card",
-      "title": "SysStats",
-      "description": "Статистика: локальный ПК + сервер V100.",
+      "title": "Стата",
+      "description": "Стата: локальный ПК + сервер V100.",
       "kind": "canvas-app",
       "entry": "index.html",
       "defaultSize": {
-        "width": 230,
+        "width": 200,
         "height": 280
       },
       "minSize": {
-        "width": 200,
-        "height": 240
+        "width": 170,
+        "height": 200
       }
     }
   ]

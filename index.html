@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>SysStats</title>
+<title>Стата</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,10 +14,12 @@
     padding: 10px 12px; overflow: hidden;
     display: flex; flex-direction: column;
   }
-  .head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
-          font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8a93a3; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3f4b; flex: none; }
-  .dot.ok { background: #4ade80; } .dot.bad { background: #f87171; }
+  .head { display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin-bottom: 6px;
+          font-size: 11px; letter-spacing: .12em; color: #8a93a3; }
+  .st { font-size: 10px; font-weight: bold; letter-spacing: .08em; padding: 1px 6px; border-radius: 4px;
+        color: #6b7385; background: rgba(107, 115, 133, .16); }
+  .st.on { color: #4ade80; background: rgba(74, 222, 128, .13); }
+  .st.off { color: #f87171; background: rgba(248, 113, 113, .13); }
   .sec { color: #6b7385; margin: 6px 0 2px; font-size: 11px; }
   .row { display: flex; align-items: baseline; white-space: nowrap; }
   .lbl { width: 44px; flex: none; color: #8a93a3; }
@@ -30,7 +32,7 @@
 </style>
 </head>
 <body>
-  <div class="head"><span id="dot" class="dot"></span> sysstats</div>
+  <div class="head"><span id="st" class="st">OFF</span></div>
 
   <div class="sec">ПК</div>
   <div class="row"><span class="lbl">CPU</span><span id="pc-cpu" class="val">—</span><span id="pc-ct" class="sub"></span></div>
@@ -41,74 +43,6 @@
   <div id="srv" class="val off">нет связи…</div>
   <div id="srv-cpu" class="row"></div>
 
-<script>
-const API = 'http://127.0.0.1:8791/api/stats';
-const $ = id => document.getElementById(id);
-const t = (v, unit, d) => v == null ? '—' : (d ? Math.round(v) : v) + unit;
-
-function cls(temp, warn = 75, crit = 85) {
-  if (temp == null) return '';
-  if (temp >= crit) return ' crit';
-  if (temp >= warn) return ' hot';
-  return '';
-}
-
-async function tick() {
-  let d;
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    d = await r.json();
-  } catch (e) {
-    $('dot').className = 'dot bad';
-    $('pc-cpu').textContent = '…'; $('pc-cpu').className = 'val off';
-    $('pc-ram').textContent = 'сервер не отвечает (stats-server.ps1)'; $('pc-ram').className = 'val off';
-    $('pc-gpu').textContent = '—'; $('pc-gpu').className = 'val off';
-    $('pc-ct').textContent = '';
-    $('srv').textContent = 'нет связи…'; $('srv').className = 'val off';
-    $('srv-cpu').innerHTML = '';
-    return;
-  }
-  $('dot').className = 'dot ok';
-  const pc = d.pc || {};
-
-  if (pc.online) {
-    $('pc-cpu').textContent = Math.round(pc.cpu != null ? pc.cpu : 0) + '%';
-    $('pc-cpu').className = 'val';
-    $('pc-ct').textContent = pc.cpuTemp != null ? Math.round(pc.cpuTemp) + '°C' : '';
-    const used = pc.ramUsedGB != null ? pc.ramUsedGB.toFixed(1) : '—';
-    const tot = pc.ramTotalGB != null ? pc.ramTotalGB.toFixed(0) : '—';
-    $('pc-ram').textContent = `${used} / ${tot} ГБ`;
-    $('pc-ram').className = 'val';
-    $('pc-gpu').textContent = pc.gpuTemp != null ? `${Math.round(pc.gpuTemp)}°C  ${pc.gpuUtil != null ? Math.round(pc.gpuUtil) + '%' : ''}` : '—';
-    $('pc-gpu').className = 'val';
-  } else {
-    $('pc-cpu').textContent = '…сбор данных…'; $('pc-cpu').className = 'val off';
-    $('pc-ram').textContent = '…'; $('pc-ram').className = 'val off';
-    $('pc-gpu').textContent = '—'; $('pc-gpu').className = 'val off';
-    $('pc-ct').textContent = '';
-  }
-
-  const sv = d.srv || {};
-  if (sv.online && sv.gpus && sv.gpus.length) {
-    const rows = sv.gpus.map(g =>
-      `<div class="row gpu"><b>V${g.i}</b>` +
-      `<span class="${cls(g.t)}">${Math.round(g.t)}°C</span>` +
-      `<span>${Math.round(g.w)}W</span>` +
-      `<span>${Math.round(g.u)}%</span></div>`).join('');
-    $('srv').innerHTML = rows;
-    $('srv').className = 'val';
-    $('srv-cpu').innerHTML =
-      `<span class="lbl">CPU</span><span>load ${sv.loadavg != null ? sv.loadavg : '—'}` +
-      (sv.cpuTemp != null ? `  ${Math.round(sv.cpuTemp)}°C` : '') + '</span>';
-  } else {
-    $('srv').textContent = 'нет связи…';
-    $('srv').className = 'val off';
-    $('srv-cpu').innerHTML = '';
-  }
-}
-tick();
-setInterval(tick, 1000);
-</script>
+<script src="card.js"></script>
 </body>
 </html>

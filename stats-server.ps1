@@ -33,7 +33,7 @@ $localB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($localSc
 
 $remoteShell = 'while true; do echo "GPU:$(nvidia-smi --query-gpu=index,temperature.gpu,power.draw,utilization.gpu --format=csv,noheader,nounits | tr "\n" ";" | tr -d " ")|LA:$(cut -d" " -f1 /proc/loadavg)|CT:$(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -rn | head -1)"; sleep 1; done'
 $remoteB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($remoteShell))
-$sshScript = "ssh -o BatchMode=yes -o ConnectTimeout=6 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new llmsrv `"echo $remoteB64 | base64 -d | bash`" 2>`$null | ForEach-Object { try { [System.IO.File]::WriteAllText('`'$remoteF`'', `$_) } catch {} }"
+$sshScript = "ssh -o BatchMode=yes -o ConnectTimeout=6 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new llmsrv `"echo $remoteB64 | base64 -d | bash`" 2>`$null | ForEach-Object { try { [System.IO.File]::WriteAllText('$remoteF', `$_) } catch {} }"
 $sshB64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sshScript))
 
 function Start-Child([string]$b64) {
@@ -171,6 +171,8 @@ try {
   while ($listener.IsListening) {
     $ctx = $listener.GetContext()
     try {
+      $rq = $ctx.Request
+      try { [System.IO.File]::AppendAllText((Join-Path $dataDir 'sysstats-server-access.log'), ((Get-Date).ToString('HH:mm:ss.fff') + ' ' + $rq.HttpMethod + ' ' + $rq.Url.AbsolutePath + ' origin=' + ([string]$rq.Headers['Origin']) + ' ua=' + ([string]$rq.Headers['User-Agent']) + "`n")) } catch {}
       $origin = $ctx.Request.Headers['Origin']
       $path = $ctx.Request.Url.AbsolutePath
       if ($ctx.Request.HttpMethod -eq 'OPTIONS') { Send $ctx.Response 'text/plain' '' $origin; continue }
